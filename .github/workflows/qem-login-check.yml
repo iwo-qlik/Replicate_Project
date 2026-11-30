@@ -1,0 +1,38 @@
+# =============================================================================
+# QEM login check
+#
+# Purpose : prove that the runner can reach QEM and log in, before anything
+#           is exported or imported.
+# Start   : Actions > QEM login check > Run workflow.
+# Does    : logs in with the dev Environment's credentials and prints the first
+#           20 task names on the DEV server. It changes nothing.
+# Needs   : dev Environment with QEM_HOST and REPLICATE_SERVER (variables),
+#           QEM_USER and QEM_PASSWORD (secrets).
+# =============================================================================
+
+name: QEM login check
+on: workflow_dispatch
+
+jobs:
+  check:
+    runs-on: [self-hosted, windows]
+    environment: dev
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to QEM and list tasks
+        shell: bash
+        env:
+          QEM_HOST: ${{ vars.QEM_HOST }}
+          QEM_SERVER: ${{ vars.REPLICATE_SERVER }}
+          QEM_PAT: ${{ secrets.QEM_PAT }}
+          QEM_USER: ${{ secrets.QEM_USER }}
+          QEM_PASSWORD: ${{ secrets.QEM_PASSWORD }}
+        run: |
+          set -euo pipefail
+          source scripts/qem_lib.sh
+          qem_login
+          echo "QEM login OK"
+          curl -sS -f --header "EnterpriseManager.APISessionID: ${SESSION}" \
+            "${BASE}/servers/${QEM_SERVER}/tasks" > .tasklist.tmp
+          jqx -r '.taskList[].name' .tasklist.tmp | head -20
+          rm -f .tasklist.tmp
