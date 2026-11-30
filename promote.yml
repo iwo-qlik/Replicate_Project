@@ -1,0 +1,153 @@
+# =============================================================================
+# Promote Replicate tasks   (step 2 of a routine change)
+#
+# Purpose : import the task files that changed since the last promotion into
+#           PROD, through QEM.
+# Start   : Actions > Promote Replicate tasks > Run workflow, on main only.
+#           Do a dry run first. Inputs: base, dry_run, only, stop_tasks, allow_new.
+# Jobs    : changes  compares main with the promoted-prod tag, applies the
+#                    only / allow_new rules and writes the file list to the
+#                    run summary
+#           prod     runs only when there is something to import and it is
+#                    not a dry run: stops and imports each task
+#                    (scripts/qem_import.sh), then moves the promoted-prod tag
+# Needs   : prod Environment (QEM_HOST, REPLICATE_SERVER, QEM_USER, QEM_PASSWORD).
+# =============================================================================
+
+name: Promote Replicate tasks
+
+# Manual only: someone clicks "Run workflow" to promote to PROD.
+# Imports only the task files that changed since the last promotion.
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: 'Compare against this commit, tag or branch (empty = last promotion, tag promoted-prod)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'Only list the files that would be imported'
+        type: boolean
+        default: false
+      only:
+        description: 'Import only these task names, comma-separated (empty = every changed task). A partial run does not move the promoted-prod tag.'
+        required: false
+        default: ''
+      stop_tasks:
+        description: 'Stop each task on PROD before importing it (tasks stay stopped; start them yourself)'
+        type: boolean
+        default: true
+      allow_new:
+        description: 'Allow tasks that are not in PROD yet (they will be CREATED in PROD)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  # Job 1: decide which task files to import.
+  changes:
+    if: github.ref == 'refs/heads/main'   # PROD is only promoted from main
+    runs-on: [self-hosted, windows]
+    outputs:
+      files: ${{ steps.diff.outputs.files }}
+      any: ${{ steps.diff.outputs.any }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: diff
+        shell: bash
+        env:
+          BASE_INPUT: ${{ inputs.base }}
+          ALLOW_NEW: ${{ inputs.allow_new }}
+          ONLY: ${{ inputs.only }}
+        run: |
+          set -euo pipefail
+          BASE="$BASE_INPUT"
+          if [ -z "$BASE" ]; then
+            if git rev-parse -q --verify refs/tags/promoted-prod > /dev/null; then
+              BASE=promoted-prod
+            else
+              echo "No base given and no promoted-prod tag exists yet." >&2
+              echo "Tag the commit that matches PROD, or enter a base commit." >&2
+              exit 1
+            fi
+          fi
+          echo "Comparing $BASE with $GITHUB_SHA"
+          FILES=$(git diff --name-only --diff-filter=AM "$BASE" "$GITHUB_SHA" -- 'tasks/*.json')
+          DELETED=$(git diff --name-only --diff-filter=D "$BASE" "$GITHUB_SHA" -- 'tasks/*.json')
+          ADDED=$(git diff --name-only --diff-filter=A "$BASE" "$GITHUB_SHA" -- 'tasks/*.json')
+          if [ -n "${ONLY//[[:space:]]/}" ]; then
+            WANT=$(printf '%s\n' "$ONLY" | tr ',' '\n' | tr -d '\r' \
+              | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | grep -v '^$' \
+              | sed 's#^#tasks/#;s#$#.json#' || true)
+            PICKED=""
+            while IFS= read -r w; do
+              [ -n "$w" ] || continue
+              if printf '%s\n' "$FILES" | grep -Fxq "$w"; then
+                PICKED="${PICKED}${w}"$'\n'
+              else
+                echo "$w is not a changed task file since $BASE. Check the name and that it is merged to main." >&2
+                echo "### Stopped: $w is not a changed task file since $BASE" >> "$GITHUB_STEP_SUMMARY"
+                exit 1
+              fi
+            done <<< "$WANT"
+            FILES="${PICKED%$'\n'}"
+            ADDED=$(printf '%s\n' "$ADDED" | grep -Fx -f <(printf '%s\n' "$FILES") || true)
+            echo "Partial run: importing only the tasks listed in 'only'."
+          fi
+          if [ -n "$ADDED" ] && [ "$ALLOW_NEW" != "true" ]; then
+            {
+              echo "### Stopped: these task files are new since $BASE, so they would be CREATED in PROD"
+              echo "$ADDED" | sed 's/^/- /'
+              echo ""
+              echo "If that is intended, run again with allow_new ticked. Otherwise remove the files from tasks/ on main."
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "New task files found; stopping. Tick allow_new if they should be created in PROD." >&2
+            echo "$ADDED" >&2
+            exit 1
+          fi
+          {
+            echo "### Task files to import into PROD"
+            if [ -n "$FILES" ]; then echo "$FILES" | sed 's/^/- /'; else echo "None"; fi
+            if [ -n "$DELETED" ]; then
+              echo ""
+              echo "### Deleted in Git (not applied; delete these tasks in QEM yourself)"
+              echo "$DELETED" | sed 's/^/- /'
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+          {
+            echo 'files<<EOF'
+            echo "$FILES"
+            echo 'EOF'
+            if [ -n "$FILES" ]; then echo 'any=true'; else echo 'any=false'; fi
+          } >> "$GITHUB_OUTPUT"
+
+  # Job 2: stop and import them into PROD, then move the tag.
+  prod:
+    needs: changes
+    if: github.ref == 'refs/heads/main' && needs.changes.outputs.any == 'true' && !inputs.dry_run
+    runs-on: [self-hosted, windows]
+    environment: prod
+    steps:
+      - uses: actions/checkout@v4
+      - name: Import changed tasks into PROD
+        shell: bash
+        env:
+          QEM_HOST: ${{ vars.QEM_HOST }}
+          QEM_SERVER: ${{ vars.REPLICATE_SERVER }}
+          QEM_PAT: ${{ secrets.QEM_PAT }}
+          QEM_USER: ${{ secrets.QEM_USER }}
+          QEM_PASSWORD: ${{ secrets.QEM_PASSWORD }}
+          CHANGED_FILES: ${{ needs.changes.outputs.files }}
+          STOP_TASKS: ${{ inputs.stop_tasks }}
+        run: ./scripts/qem_import.sh
+      - name: Mark this commit as promoted
+        if: inputs.only == ''   # a partial run leaves the other changes pending
+        shell: bash
+        run: |
+          set -euo pipefail
+          git tag -f promoted-prod "$GITHUB_SHA"
+          git push -f origin refs/tags/promoted-prod
