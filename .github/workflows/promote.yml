@@ -132,7 +132,7 @@ jobs:
     runs-on: [self-hosted, windows]
     environment: prod
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       - name: Import changed tasks into PROD
         shell: bash
         env:
