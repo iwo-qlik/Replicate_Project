@@ -94,7 +94,7 @@
             "status_table_settings": {},
             "support_lobs": false,
             "suspended_tables_table_settings": {},
-            "task_uuid": "d80221dc-277d-0341-8744-89a608cded2d"
+            "task_uuid": "fb377269-b808-4747-b89d-10b4552dbb98"
           },
           "sorter_settings": {
             "local_transactions_storage": {}
@@ -104,6 +104,7 @@
             "artifacts_cleanup_enabled": false,
             "ddl_handling_policy": {},
             "ftm_settings": {},
+            "handle_column_ddl": false,
             "queue_settings": {
               "key_shape": {},
               "message_shape": {}
@@ -113,6 +114,6 @@
       }
     ]
   },
-  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-01 14:44:01.508683",
-  "name": "New Task 1__2026-12-01--14-44-01-508683"
+  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-01 14:46:55.651338",
+  "name": "New Task 1__2026-12-01--14-46-55-651338"
 }
