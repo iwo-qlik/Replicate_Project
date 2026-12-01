@@ -88,7 +88,8 @@ qem_import_file() {
   enc=$(jqx -rn --arg t "$task" '$t|@uri')
   resp=".qem_import_response.tmp"
   echo "Importing ${task} into ${QEM_SERVER}"
-  code=$(curl -sS -k --ssl-no-revoke -o "$resp" -w '%{http_code}' -X POST \
+  code=$(curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:443:127.0.0.1" \
+    -o "$resp" -w '%{http_code}' -X POST \
     --header "EnterpriseManager.APISessionID: ${SESSION}" \
     --header "Content-Type: application/json" \
     "${BASE}/servers/${QEM_SERVER}/tasks/${enc}?action=import" \
