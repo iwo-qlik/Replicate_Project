@@ -9,6 +9,19 @@
   "cmd.replication_definition": {
     "tasks": [
       {
+        "error_behavior": {
+          "apply_error_behavior": {
+            "delete_policy": "ERROR_POLICY_STOP_TASK",
+            "escalation_policy": "ERROR_POLICY_SUSPEND_TABLE",
+            "insert_policy": "ERROR_POLICY_MERGE_MODE",
+            "update_policy": "ERROR_POLICY_UPSERT_MODE"
+          },
+          "data_error_behavior": {
+            "nullability_check_data_error": "NO"
+          },
+          "recoverable_error_behavior": {},
+          "table_error_behavior": {}
+        },
         "source": {
           "rep_source": {
             "database_name": "SQL Server SRC Gen Hospital",
@@ -65,7 +78,9 @@
               "header_columns_settings": {}
             },
             "customized_charset_settings": {
-              "validation": {}
+              "validation": {
+                "sub_char": 0
+              }
             },
             "data_batching_settings": {},
             "data_batching_table_settings": {},
@@ -97,6 +112,6 @@
       }
     ]
   },
-  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-01 14:09:27.754163",
-  "name": "New Task 1__2026-12-01--14-09-27-754163"
+  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-01 14:24:29.383847",
+  "name": "New Task 1__2026-12-01--14-24-29-383847"
 }
