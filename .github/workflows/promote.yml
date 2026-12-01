@@ -54,7 +54,7 @@ jobs:
       files: ${{ steps.diff.outputs.files }}
       any: ${{ steps.diff.outputs.any }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           fetch-depth: 0
       - id: diff
