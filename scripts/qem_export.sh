@@ -17,7 +17,7 @@ qem_login
 
 NAMES=".qem_names.tmp"
 if [ "$(printf '%s' "$TASKS" | tr -d '[:space:]' | tr '[:lower:]' '[:upper:]')" = "ALL" ]; then
-  curl -sS -f --header "EnterpriseManager.APISessionID: ${SESSION}" \
+  curl -sS --ssl-no-revoke -f --header "EnterpriseManager.APISessionID: ${SESSION}" \
     "${BASE}/servers/${QEM_SERVER}/tasks" > .qem_tasklist.tmp
   jqx -r '.taskList[].name' .qem_tasklist.tmp > "$NAMES"
   rm -f .qem_tasklist.tmp
