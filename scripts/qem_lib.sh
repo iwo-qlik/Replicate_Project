@@ -112,7 +112,8 @@ qem_export_task() {
   enc=$(jqx -rn --arg t "$task" '$t|@uri')
   tmp=".qem_export.$$.tmp"
   echo "Exporting ${task} from ${QEM_SERVER}"
-  curl -sS --ssl-no-revoke  -f --header "EnterpriseManager.APISessionID: ${SESSION}" \
+ curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:443:127.0.0.1" -f \
+ --header "EnterpriseManager.APISessionID: ${SESSION}" \
     "${BASE}/servers/${QEM_SERVER}/tasks/${enc}?action=export&withendpoints=false" \
     -o "$tmp"
   mkdir -p tasks
