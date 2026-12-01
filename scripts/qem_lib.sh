@@ -31,7 +31,7 @@ qem_login() {
     cred="${QEM_USER}:${QEM_PASSWORD}"                # Active Directory, QEM_USER = user@domain
   fi
   auth=$(printf '%s' "$cred" | base64 -w0)
-  hdrs=$(curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:127.0.0.1" -D - -o /dev/null \
+  hdrs=$(curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:443:127.0.0.1" -D - -o /dev/null \
     --header "Authorization: Basic ${auth}" "${BASE}/login")
   SESSION=$(printf '%s\n' "$hdrs" \
     | awk -F': ' 'tolower($1)=="enterprisemanager.apisessionid"{print $2}' \
@@ -46,7 +46,7 @@ qem_login() {
 # Prints the names of all tasks on QEM_SERVER, one per line.
 qem_list_task_names() {
   local tmp=".qem_tasklist.tmp"
-  curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:127.0.0.1" -f \
+  curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:443:127.0.0.1" -f \
   --header "EnterpriseManager.APISessionID: ${SESSION}" \
     "${BASE}/servers/${QEM_SERVER}/tasks" -o "$tmp"
   jqx -r '.taskList[].name' "$tmp"
@@ -60,7 +60,7 @@ qem_stop_task() {
   enc=$(jqx -rn --arg t "$task" '$t|@uri')
   resp=".qem_stop_response.tmp"
   echo "Stopping ${task} on ${QEM_SERVER}"
-  code=$(curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:127.0.0.1" -o "$resp" -w '%{http_code}' -X POST \
+  code=$(curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:443:127.0.0.1" -o "$resp" -w '%{http_code}' -X POST \
     --header "EnterpriseManager.APISessionID: ${SESSION}" \
     --header "Content-Length: 0" \
     "${BASE}/servers/${QEM_SERVER}/tasks/${enc}?action=stop&timeout=${STOP_TIMEOUT:-60}")
@@ -89,7 +89,7 @@ qem_import_file() {
   enc=$(jqx -rn --arg t "$task" '$t|@uri')
   resp=".qem_import_response.tmp"
   echo "Importing ${task} into ${QEM_SERVER}"
-  code=$(curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:127.0.0.1" \
+  code=$(curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:443:127.0.0.1" \
     -o "$resp" -w '%{http_code}' -X POST \
     --header "EnterpriseManager.APISessionID: ${SESSION}" \
     --header "Content-Type: application/json" \
@@ -113,7 +113,7 @@ qem_export_task() {
   enc=$(jqx -rn --arg t "$task" '$t|@uri')
   tmp=".qem_export.$$.tmp"
   echo "Exporting ${task} from ${QEM_SERVER}"
- curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:127.0.0.1" -f \
+ curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:443:127.0.0.1" -f \
  --header "EnterpriseManager.APISessionID: ${SESSION}" \
     "${BASE}/servers/${QEM_SERVER}/tasks/${enc}?action=export&withendpoints=false" \
     -o "$tmp"
