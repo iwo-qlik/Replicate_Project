@@ -17,7 +17,7 @@ qem_login
 case "${1:-}" in
   export)
     mkdir -p tasks
-    curl -sS -f --header "EnterpriseManager.APISessionID: ${SESSION}" \
+    curl -sS -f --ssl-no-revoke --header "EnterpriseManager.APISessionID: ${SESSION}" \
       "${BASE}/servers/${QEM_SERVER}/tasks" > .qem_tasklist.tmp
     jqx -r '.taskList[].name' .qem_tasklist.tmp > .qem_tasknames.tmp
     rm -f .qem_tasklist.tmp
