@@ -1,0 +1,102 @@
+{
+  "_version": {
+    "fips": 0,
+    "version": "2026.5.0.423",
+    "version_major": 2026,
+    "version_minor": 5,
+    "version_revision": 423
+  },
+  "cmd.replication_definition": {
+    "tasks": [
+      {
+        "source": {
+          "rep_source": {
+            "database_name": "SQL Server SRC Gen Hospital",
+            "source_name": "SQL Server SRC Gen Hospital"
+          },
+          "source_tables": {
+            "explicit_included_tables": [
+              {
+                "estimated_size": 117613,
+                "name": "SurgicalCosts",
+                "orig_db_id": 1349579846,
+                "owner": "SurgicalCosts",
+                "sapdb_def_ext_for_logstream": {
+                  "$type": "SapdbOverLogstreamTableDefExt"
+                },
+                "validation_sampling_percentage": 0
+              },
+              {
+                "estimated_size": 8975,
+                "name": "SurgicalEncounters",
+                "orig_db_id": 1381579960,
+                "owner": "SurgicalCosts",
+                "sapdb_def_ext_for_logstream": {
+                  "$type": "SapdbOverLogstreamTableDefExt"
+                },
+                "validation_sampling_percentage": 0
+              }
+            ],
+            "name": "SQL Server SRC Gen Hospital"
+          }
+        },
+        "targets": [
+          {
+            "rep_target": {
+              "database_name": "SQL Server TGT",
+              "target_name": "SQL Server TGT",
+              "target_state": "DISABLED"
+            }
+          }
+        ],
+        "task": {
+          "name": "New Task 1",
+          "source_name": "SQL Server SRC Gen Hospital",
+          "target_names": [
+            "SQL Server TGT"
+          ]
+        },
+        "task_settings": {
+          "common_settings": {
+            "audit_table_settings": {},
+            "bidi_table_settings": {},
+            "change_table_settings": {
+              "handle_ddl": false,
+              "header_columns_settings": {}
+            },
+            "customized_charset_settings": {
+              "validation": {}
+            },
+            "data_batching_settings": {},
+            "data_batching_table_settings": {},
+            "ddl_history_table_settings": {},
+            "dr_settings": {},
+            "exception_table_settings": {},
+            "history_table_settings": {},
+            "log_stream_settings_depricated": {},
+            "recovery_table_settings": {},
+            "statistics_table_settings": {},
+            "status_table_settings": {},
+            "suspended_tables_table_settings": {},
+            "task_uuid": "d80221dc-277d-0341-8744-89a608cded2d"
+          },
+          "sorter_settings": {
+            "local_transactions_storage": {}
+          },
+          "source_settings": {},
+          "target_settings": {
+            "artifacts_cleanup_enabled": false,
+            "ddl_handling_policy": {},
+            "ftm_settings": {},
+            "queue_settings": {
+              "key_shape": {},
+              "message_shape": {}
+            }
+          }
+        }
+      }
+    ]
+  },
+  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-01 02:11:30.717601",
+  "name": "New Task 1__2026-12-01--02-11-30-717601"
+}
