@@ -32,7 +32,7 @@ jobs:
           source scripts/qem_lib.sh
           qem_login
           echo "QEM login OK"
-          curl -sS -k --ssl-no-revoke --resolve "${QEM_HOST}:443:127.0.0.1" -f --header "EnterpriseManager.APISessionID: ${SESSION}" \
+          curl -sS -k --ssl-no-revoke -f --header "EnterpriseManager.APISessionID: ${SESSION}" \
             "${BASE}/servers/${QEM_SERVER}/tasks" > .tasklist.tmp
           jqx -r '.taskList[].name' .tasklist.tmp | head -20
           rm -f .tasklist.tmp
