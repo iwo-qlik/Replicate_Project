@@ -88,11 +88,11 @@
             "dr_settings": {},
             "exception_table_settings": {},
             "history_table_settings": {},
+            "lob_max_size": 16,
             "log_stream_settings_depricated": {},
             "recovery_table_settings": {},
             "statistics_table_settings": {},
             "status_table_settings": {},
-            "support_lobs": false,
             "suspended_tables_table_settings": {},
             "task_uuid": "fb377269-b808-4747-b89d-10b4552dbb98"
           },
@@ -114,6 +114,6 @@
       }
     ]
   },
-  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-01 14:46:55.651338",
-  "name": "New Task 1__2026-12-01--14-46-55-651338"
+  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-02 14:26:04.101969",
+  "name": "New Task 1__2026-12-02--14-26-04-101969"
 }
