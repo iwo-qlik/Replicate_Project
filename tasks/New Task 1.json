@@ -88,7 +88,6 @@
             "dr_settings": {},
             "exception_table_settings": {},
             "history_table_settings": {},
-            "lob_max_size": 16,
             "log_stream_settings_depricated": {},
             "recovery_table_settings": {},
             "statistics_table_settings": {},
@@ -113,6 +112,6 @@
       }
     ]
   },
-  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-02 16:38:58.229350",
-  "name": "New Task 1__2026-12-02--16-38-58-229350"
+  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-08 16:10:49.338677",
+  "name": "New Task 1__2026-12-08--16-10-49-338677"
 }
