@@ -103,6 +103,7 @@
             "artifacts_cleanup_enabled": false,
             "ddl_handling_policy": {},
             "ftm_settings": {},
+            "handle_truncate_ddl": false,
             "queue_settings": {
               "key_shape": {},
               "message_shape": {}
@@ -112,6 +113,6 @@
       }
     ]
   },
-  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-08 16:10:49.338677",
-  "name": "New Task 1__2026-12-08--16-10-49-338677"
+  "description": "Host name: DEEKU-REPL.attunitydemo.com, Time: 2026-12-08 16:54:05.950211",
+  "name": "New Task 1__2026-12-08--16-54-05-950211"
 }
